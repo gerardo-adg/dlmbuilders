@@ -11,10 +11,19 @@ function showStep(index) {
     step.hidden = step.disabled = position !== index;
   });
   back.hidden = index === 0;
+  next.hidden = index < steps.length - 1;
   next.textContent = index === steps.length - 1 ? 'Open email to send request' : 'Continue';
-  document.querySelector('#progress').textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
+  document.querySelector('#progress').textContent = (index + 1) + ' of 3 · ' + ['Project', 'Timeline', 'Contact'][index];
   notice.textContent = '';
 }
+
+// A single choice completes each of the first two questions.
+quiz.addEventListener('click', event => {
+  if (event.target.matches('input[type="radio"]') && current < steps.length - 1) {
+    showStep(current + 1);
+    steps[current].querySelector('legend').focus();
+  }
+});
 
 back.addEventListener('click', () => {
   showStep(current - 1);

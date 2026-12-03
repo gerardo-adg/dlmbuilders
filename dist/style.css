@@ -27,3 +27,13 @@ h1,h2,h3{text-transform:none;letter-spacing:-.055em}h1{font-size:clamp(3.8rem,7v
 #quiz input:not([type=radio]){display:block;width:100%;padding:.7rem;font:inherit;border:1px solid #8497a1}
 .actions{display:flex;gap:1rem;margin-top:1rem}.actions button{cursor:pointer;font:inherit;font-weight:600;border:0;padding:.7rem 1.2rem}
 #notice:empty{display:none}#progress{margin-top:0}
+
+#consult.entry{display:grid;grid-template-columns:1fr minmax(320px,.9fr);gap:6vw;background:#f2f4f2;padding-block:3rem}
+.pitch h1{font-size:clamp(3.1rem,5.4vw,6.2rem);max-width:12ch;line-height:.96}
+.pitch>p:not(.label){max-width:42ch}.pitch .license{color:#37556a;font-size:.9rem}
+.pitch img{width:100%;height:190px;object-fit:cover;object-position:center 53%}
+#quiz{border-top:4px solid #18588b;width:100%;box-sizing:border-box}
+#quiz .choice{padding:1rem}#quiz #progress{color:#18588b}
+.review,.return{padding:2rem 6vw}.review{background:#17384c;color:white;text-align:center}
+.review blockquote{max-width:51ch;margin:0 auto;font:500 clamp(1.25rem,2.3vw,2rem)/1.35 "Space Grotesk",Arial,sans-serif}.review p{margin-bottom:0}.return{padding-top:0}
+@media(max-width:740px){#consult.entry{grid-template-columns:1fr;padding:1.3rem 5vw 2rem;gap:1rem}.pitch img{display:none}.pitch .label{margin-top:0}.pitch h1{font-size:clamp(2.4rem,9vw,4rem);max-width:18ch}.pitch p{margin:.65rem 0}.pitch .license{margin-bottom:0}#quiz{padding:1.2rem}.review{padding-block:1.7rem}}
