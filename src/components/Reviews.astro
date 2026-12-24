@@ -1,0 +1,42 @@
+---
+import { site } from '../site.config';
+import { reviews } from '../data/reviews';
+---
+<section class="reviews" aria-labelledby="rv-title">
+  <h2 id="rv-title">What our clients say</h2>
+  <ul tabindex="0" aria-label="Client reviews">
+    {reviews.map((r) => (
+      <li>
+        <span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+        <p>{r.text}</p>
+        <strong>{r.name}</strong><small>{r.service}</small>
+      </li>
+    ))}
+  </ul>
+  <div class="nav">
+    <button type="button" data-dir="-1" aria-label="Previous reviews">‹</button>
+    <button type="button" data-dir="1" aria-label="Next reviews">›</button>
+  </div>
+  <p class="more">Read more on <a href={site.googleReviewsUrl} target="_blank" rel="noopener">Google</a> and <a href={site.yelpUrl} target="_blank" rel="noopener">Yelp</a></p>
+</section>
+<style>
+  .reviews{background:var(--alt);padding:52px 0;text-align:center}
+  h2{font-size:clamp(26px,5vw,36px);padding:0 16px}
+  ul{list-style:none;max-width:1140px;margin:26px auto 0;padding:4px 16px;display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;text-align:left}
+  @media (min-width:600px){ul{grid-auto-columns:calc((100% - 14px)/2)}}
+  @media (min-width:900px){ul{grid-auto-columns:calc((100% - 28px)/3)}}
+  li{scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column}
+  .stars{color:var(--amber);letter-spacing:2px}
+  li p{margin:12px 0 16px;font-size:15px}
+  li strong{margin-top:auto}
+  li small{color:var(--muted)}
+  .nav{display:flex;justify-content:center;gap:10px;margin-top:16px}
+  button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:22px}
+  .more{margin-top:16px;font-size:14px}
+  a{color:var(--blue);font-weight:700}
+</style>
+<script>
+  const track = document.querySelector<HTMLElement>('.reviews ul')!;
+  document.querySelectorAll<HTMLButtonElement>('.reviews [data-dir]').forEach((b) =>
+    b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.dir) * (track.firstElementChild!.clientWidth + 14), behavior: 'smooth' })));
+</script>

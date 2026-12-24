@@ -1,0 +1,298 @@
+---
+import { site, tel } from '../site.config';
+
+// Ad tracking params copied from the landing URL into every lead.
+const tracking = [
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
+  'campaign_id', 'adset_id', 'ad_id', 'placement', 'site_source_name', 'fbclid',
+];
+
+type Option = { value: string; label: string; sub?: string };
+
+const projects: (Option & { q?: string; options?: Option[] })[] = [
+  { value: 'Kitchen or Bathroom Remodel', label: 'Kitchen or Bathroom Remodel', sub: 'Cabinets, counters, layout & finishes',
+    q: 'Which room are we remodeling?',
+    options: ['Kitchen', 'Bathroom', 'Both', 'More than one bathroom'].map((v) => ({ value: v, label: v })) },
+  { value: 'Full Home Remodel', label: 'Full Home Remodel', sub: 'Whole-home renovation',
+    q: 'About how big is your home?',
+    options: ['Under 1,200 sq ft', '1,200 – 2,000 sq ft', '2,000 – 3,000 sq ft', 'Over 3,000 sq ft', 'Not sure'].map((v) => ({ value: v, label: v })) },
+  { value: 'ADU', label: 'ADU', sub: 'Rental income, family or guest space',
+    q: 'What kind of ADU?',
+    options: ['Detached (separate building)', 'Attached to the house', 'Garage conversion', 'Not sure yet'].map((v) => ({ value: v, label: v })) },
+  { value: 'Home Addition', label: 'Home Addition', sub: 'More room, second story or covered patio',
+    q: 'What are you adding?',
+    options: ['Bedroom or bathroom', 'More living space', 'Second story', 'Covered patio or outdoor space', 'Not sure yet'].map((v) => ({ value: v, label: v })) },
+  { value: 'Something Else', label: 'Something Else', sub: 'Foundation, framing, windows, doors & more' },
+];
+
+const timelines: Option[] = [
+  { value: 'ASAP', label: 'As soon as possible' },
+  { value: '1-3 months', label: 'In 1–3 months' },
+  { value: '3-6 months', label: 'In 3–6 months' },
+  { value: 'Just planning', label: 'Just planning for now' },
+];
+
+const labels = ['Project', 'Details', 'Timeline', 'You'];
+---
+<div class="quiz" id="quiz" data-phone={site.phone} data-webhook={site.webhookUrl}>
+  <div class="progress" id="progress" aria-hidden="true">
+    <svg viewBox="0 0 400 28" preserveAspectRatio="none">
+      {labels.map((_, i) => <path class:list={["roof", i === 0 && "on"]} data-seg={i + 1} d={`M${i * 100 + 3} 26 L${i * 100 + 50} 4 L${i * 100 + 97} 26`} />)}
+    </svg>
+    <div class="labels">{labels.map((l, i) => <span class:list={[i === 0 && "on"]} data-seg={i + 1}>{l}</span>)}</div>
+  </div>
+  <p class="count" id="count" aria-live="polite">Step 1 of 4</p>
+
+  <section class="step is-active" data-step="1">
+    <h2 class="q" tabindex="-1">What can we build for you?</h2>
+    <div class="list">
+      {projects.map((p) => (
+        <button type="button" class="row" data-field="project" data-value={p.value} aria-pressed="false">
+          <strong>{p.label}</strong><small>{p.sub}</small>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="step" data-step="2">
+    {projects.filter((p) => p.options).map((p) => (
+      <div data-branch={p.value} hidden>
+        <h2 class="q" tabindex="-1">{p.q}</h2>
+        <div class="list">
+          {p.options!.map((o) => (
+            <button type="button" class="row" data-field="detail" data-value={o.value} aria-pressed="false"><strong>{o.label}</strong></button>
+          ))}
+        </div>
+      </div>
+    ))}
+    <div data-branch="Something Else" hidden>
+      <h2 class="q" tabindex="-1">What do you have in mind?</h2>
+      <div class="field" id="otherField">
+        <label for="otherText">Tell us a little about your project</label>
+        <textarea id="otherText" rows="4" maxlength="500" placeholder="e.g. Replace a sliding door and repair the framing around it"></textarea>
+        <p class="err">Please add a short description.</p>
+      </div>
+      <button type="button" class="cta" id="otherNext">Continue</button>
+    </div>
+    <button type="button" class="back" data-back>← Back</button>
+  </section>
+
+  <section class="step" data-step="3">
+    <h2 class="q" tabindex="-1">When would you like to start?</h2>
+    <div class="list">
+      {timelines.map((t) => (
+        <button type="button" class="row" data-field="timeline" data-value={t.value} aria-pressed="false"><strong>{t.label}</strong></button>
+      ))}
+    </div>
+    <button type="button" class="back" data-back>← Back</button>
+  </section>
+
+  <section class="step" data-step="4">
+    <h2 class="q" tabindex="-1">Where can {site.owner} reach you?</h2>
+    <form id="leadForm" name="remodel-consultation" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
+      <input type="hidden" name="form-name" value="remodel-consultation" />
+      <input type="hidden" name="project" />
+      <input type="hidden" name="detail" />
+      <input type="hidden" name="timeline" />
+      {tracking.map((k) => <input type="hidden" name={k} data-track />)}
+      <p class="hp"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" autocomplete="name" />
+        <p class="err">Please enter your name.</p>
+      </div>
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" />
+        <p class="err">Enter a valid 10-digit number.</p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" />
+        <p class="err">Enter a valid email address.</p>
+      </div>
+      <div class="field">
+        <label for="address">Property address</label>
+        <input id="address" name="address" autocomplete="street-address" />
+        <p class="err">Please enter the property's street address.</p>
+      </div>
+      <div class="field">
+        <label for="notes">Anything else we should know? (optional)</label>
+        <textarea id="notes" name="notes" rows="2" maxlength="500"></textarea>
+      </div>
+      <button class="cta" type="submit" id="send">Get My Free Consultation</button>
+      <p class="fail" id="fail" role="alert" hidden>Sorry, your request didn't go through. Please try again, or call us at <a href={tel}>{site.phone}</a>.</p>
+      <p class="consent">By submitting, you agree to be contacted by {site.businessName} by phone, text or email about your request. See our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</p>
+    </form>
+    <button type="button" class="back" data-back>← Back</button>
+  </section>
+
+  <section class="step done" data-step="5">
+    <h2 class="q" tabindex="-1">Request received, <span id="firstName">friend</span>.</h2>
+    <p>Here's what happens next:</p>
+    <ol>
+      <li>{site.owner} reviews your project details.</li>
+      <li>We reach out to set up a time to walk the site.</li>
+      <li>You get a free consultation and quote.</li>
+    </ol>
+    <a class="cta" href={tel}>Call us now · {site.phone}</a>
+  </section>
+</div>
+
+<style>
+  .progress svg{display:block;width:100%;height:28px}
+  .roof{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke .3s}
+  .roof.on{stroke:var(--blue)}
+  .labels{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .labels span.on{color:var(--blue)}
+  .count{text-align:center;margin:18px 0 4px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-dark)}
+  .quiz.is-done .progress,.quiz.is-done .count{display:none}
+  .step{display:none}
+  .step.is-active{display:block;animation:rise .35s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .q{text-align:center;font-size:clamp(22px,5.5vw,27px);margin-bottom:18px;scroll-margin-top:90px}
+  .q:focus{outline:none}
+  .list{display:grid;gap:10px}
+  .row{display:block;width:100%;min-height:56px;padding:13px 16px;text-align:center;background:#fff;border:2px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s}
+  .row:hover{border-color:var(--blue)}
+  .row strong{display:block;font-size:16px}
+  .row small{display:block;font-size:13px;color:var(--muted)}
+  .row[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-50)}
+  .field{margin-bottom:13px;text-align:left}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+  input,textarea{width:100%;padding:13px 14px;font:inherit;font-size:16px;border:1.5px solid #c9d0d8;border-radius:8px;background:#fff}
+  input:focus,textarea:focus{border-color:var(--blue)}
+  .err{display:none;color:#b42318;font-size:12.5px;margin-top:4px}
+  .has-err input,.has-err textarea{border-color:#b42318}
+  .has-err .err{display:block}
+  .cta{display:block;width:100%;padding:17px;border:0;border-radius:10px;background:var(--amber);color:var(--navy);font-family:var(--head);font-weight:700;font-size:17px;text-align:center;text-decoration:none;cursor:pointer}
+  .cta:hover{background:#ee9f39}
+  .cta[disabled]{opacity:.7;cursor:wait}
+  .fail{margin-top:10px;padding:12px;border-radius:8px;background:#fdecea;color:#8a1c12;font-size:14px;text-align:center}
+  .fail[hidden]{display:none}
+  .consent{margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center}
+  .consent a{color:inherit}
+  .back{display:block;margin:14px auto 0;padding:6px;background:none;border:0;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted)}
+  .hp{position:absolute;left:-9999px}
+  .done{text-align:center}
+  .done ol{text-align:left;margin:14px 0 20px 22px;display:grid;gap:8px}
+</style>
+
+<script>
+  declare global { interface Window { fbq?: (...args: unknown[]) => void } }
+
+  const root = document.getElementById('quiz')!;
+  const form = document.getElementById('leadForm') as HTMLFormElement;
+  const field = (k: string) => form.elements.namedItem(k) as HTMLInputElement;
+  const all = <T extends Element>(s: string) => Array.from(root.querySelectorAll<T>(s));
+  const otherText = document.getElementById('otherText') as HTMLTextAreaElement;
+  let current = 1;
+  let timer = 0;
+
+  // Carry ad tracking params into the lead (remembered for the visit)
+  const qs = new URLSearchParams(location.search);
+  form.querySelectorAll<HTMLInputElement>('[data-track]').forEach((input) => {
+    let v = qs.get(input.name);
+    try {
+      if (v) sessionStorage.setItem('dlm_' + input.name, v);
+      else v = sessionStorage.getItem('dlm_' + input.name);
+    } catch { /* storage blocked: URL value only */ }
+    if (v) input.value = v;
+  });
+
+  function show(step: number) {
+    clearTimeout(timer);
+    current = step;
+    all<HTMLElement>('.step').forEach((s) => s.classList.toggle('is-active', s.dataset.step === String(step)));
+    all<Element>('[data-seg]').forEach((s) => s.classList.toggle('on', Number(s.getAttribute('data-seg')) <= step));
+    root.classList.toggle('is-done', step === 5);
+    document.getElementById('count')!.textContent = `Step ${Math.min(step, 4)} of 4`;
+    const heading = Array.from(root.querySelectorAll<HTMLElement>(`.step[data-step="${step}"] .q`)).find((h) => !h.closest('[hidden]'));
+    heading?.focus({ preventScroll: true });
+    if (heading && root.getBoundingClientRect().top < 0) root.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function select(name: string, value: string) {
+    all<HTMLElement>(`[data-field="${name}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
+    field(name).value = value;
+  }
+
+  all<HTMLElement>('[data-field]').forEach((btn) => btn.addEventListener('click', () => {
+    const name = btn.dataset.field!;
+    const value = btn.dataset.value!;
+    // A different project invalidates the earlier follow-up answer
+    if (name === 'project' && field('project').value !== value) {
+      select('detail', '');
+      all<HTMLElement>('[data-branch]').forEach((b) => (b.hidden = b.dataset.branch !== value));
+    }
+    select(name, value);
+    const next = { project: 2, detail: 3, timeline: 4 }[name]!;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => show(next), 180);
+  }));
+
+  document.getElementById('otherNext')!.addEventListener('click', () => {
+    const text = otherText.value.trim();
+    document.getElementById('otherField')!.classList.toggle('has-err', text.length < 3);
+    if (text.length < 3) return otherText.focus();
+    field('detail').value = text;
+    show(3);
+  });
+  all('[data-back]').forEach((b) => b.addEventListener('click', () => show(current - 1)));
+
+  const phone = document.getElementById('phone') as HTMLInputElement;
+  const digits = () => phone.value.replace(/\D/g, '').replace(/^1/, '');
+  phone.addEventListener('change', () => {
+    const d = digits();
+    if (d.length === 10) phone.value = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = (k: string) => field(k).value.trim();
+    const checks: [string, boolean][] = [
+      ['name', val('name').length >= 2],
+      ['phone', digits().length === 10],
+      ['email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))],
+      ['address', val('address').length >= 5],
+    ];
+    checks.forEach(([k, ok]) => {
+      field(k).closest('.field')!.classList.toggle('has-err', !ok);
+      field(k).setAttribute('aria-invalid', String(!ok));
+    });
+    const bad = checks.find(([, ok]) => !ok);
+    if (bad) return field(bad[0]).focus();
+
+    const btn = document.getElementById('send') as HTMLButtonElement;
+    const fail = document.getElementById('fail')!;
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    fail.hidden = true;
+
+    const data = new FormData(form);
+    const payload: Record<string, string> = {};
+    data.forEach((v, k) => { if (k !== 'company') payload[k] = String(v); });
+    payload.submitted_at = new Date().toISOString();
+    payload.page_url = location.href;
+
+    const delivered = (url: string, type: string, body: string) =>
+      fetch(url, { method: 'POST', headers: { 'Content-Type': type }, body })
+        .then((r) => r.ok || Promise.reject(new Error(String(r.status))));
+
+    // Netlify Forms (automatic when hosted on Netlify), plus the optional webhook
+    const jobs = [delivered('/', 'application/x-www-form-urlencoded', new URLSearchParams(data as unknown as Record<string, string>).toString())];
+    if (root.dataset.webhook) jobs.push(delivered(root.dataset.webhook, 'application/json', JSON.stringify(payload)));
+    const results = await Promise.allSettled(jobs);
+
+    // Only confirm (and count a Lead) if at least one destination saved it
+    if (!results.some((r) => r.status === 'fulfilled')) {
+      btn.disabled = false;
+      btn.textContent = 'Try Again';
+      fail.hidden = false;
+      return;
+    }
+    window.fbq?.('track', 'Lead', { content_name: payload.project, content_category: payload.timeline });
+    document.getElementById('firstName')!.textContent = payload.name.split(/\s+/)[0];
+    show(5);
+  });
+</script>

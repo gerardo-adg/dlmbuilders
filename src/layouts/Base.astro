@@ -1,0 +1,63 @@
+---
+import { site } from '../site.config';
+interface Props { title: string; description: string; chat?: boolean }
+const { title, description, chat = false } = Astro.props;
+const pixelId = site.metaPixelId;
+const chatWidgetId = chat ? site.chatWidgetId : '';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#0f2a3f" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  {pixelId && (
+    <script is:inline define:vars={{ pixelId }}>
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', pixelId);
+      fbq('track', 'PageView');
+    </script>
+  )}
+</head>
+<body>
+  <slot />
+  {chatWidgetId && (
+    <script is:inline src="https://widgets.leadconnectorhq.com/loader.js"
+      data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
+      data-widget-id={chatWidgetId}></script>
+  )}
+</body>
+</html>
+
+<style is:global>
+  :root{
+    /* Matches dlm-builders.com */
+    --navy:#0f2a3f; --blue:#1f6fb2; --blue-dark:#154f80; --blue-50:#edf5fb;
+    --amber:#e0912c; --amber-dark:#c07518;
+    --ink:#232a30; --muted:#5b6470; --line:#e3e7ec; --alt:#f4f6f8;
+    --head:Poppins,'Segoe UI',Arial,sans-serif;
+    --sans:Inter,'Segoe UI',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{font-family:var(--sans);color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  button{font:inherit;color:inherit}
+  h1,h2,h3{font-family:var(--head);line-height:1.15;color:var(--navy)}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none !important;transition:none !important}}
+</style>

@@ -1,0 +1,96 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Quiz from '../components/Quiz.astro';
+import Reviews from '../components/Reviews.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { site } from '../site.config';
+import hero from '../assets/photos/img-1743.jpeg';
+import joel from '../assets/photos/joel.jpg';
+import kitchen from '../assets/photos/img-1736.jpeg';
+import adu from '../assets/photos/img-3588.jpeg';
+import addition from '../assets/photos/img-2846.jpeg';
+import patio from '../assets/photos/img-2922.jpg';
+import roof from '../assets/photos/img-2318.jpg';
+import foundation from '../assets/photos/img-1461.jpeg';
+
+const bg = await getImage({ src: hero, width: 600, format: 'webp', quality: 72 });
+const work = [
+  { src: kitchen, alt: 'Remodeled kitchen with a quartz island and pendant lights' },
+  { src: adu, alt: 'Framing for a new detached building with roof trusses' },
+  { src: addition, alt: 'Crane setting a steel beam on a home addition' },
+  { src: patio, alt: 'Custom covered gazebo with a brick fireplace' },
+  { src: roof, alt: 'Backyard gazebo and patio cover under construction' },
+  { src: foundation, alt: 'Floor framing on a new foundation for a home addition' },
+];
+const steps = [
+  { t: 'Consult', d: 'We walk the site, talk through your goals and budget, and scope the project together.' },
+  { t: 'Design & Permitting', d: 'We handle the plans and permitting details so your project is built to code.' },
+  { t: 'Build', d: 'Our team gets to work with clear timelines and direct communication throughout.' },
+  { t: 'Walkthrough', d: 'A final walkthrough to make sure every detail meets our standard, and yours.' },
+];
+---
+<Base title={`Free Remodel & ADU Consultation | ${site.businessName}`} description={`Kitchen and bath remodels, ADUs, home additions and full remodels in ${site.serviceArea}. Get a free consultation from ${site.businessName}. ${site.license}.`}>
+  <Header />
+  <main>
+    <section class="hero" style={`--bg:url(${bg.src})`}>
+      <div class="intro">
+        <h1>Get Your Free <em>Remodel Consultation</em></h1>
+        <p>ADUs, additions, kitchens, baths &amp; full remodels in Sacramento &amp; Elk Grove</p>
+      </div>
+      <div class="card" id="start"><Quiz /></div>
+      <ul class="trust">{site.trust.map((t) => <li>✓ {t}</li>)}</ul>
+    </section>
+
+    <Reviews />
+
+    <section class="block">
+      <h2>Built by DLM</h2>
+      <div class="grid">{work.map((w) => <Image src={w.src} alt={w.alt} width={600} height={450} fit="cover" quality={70} />)}</div>
+    </section>
+
+    <section class="block owner">
+      <Image src={joel} alt="Joel Diaz on a jobsite" width={640} height={885} quality={72} />
+      <div>
+        <h2>You work directly with Joel</h2>
+        <p>DLM Builders is owner-operated. Joel Diaz has 27 years in the trade and leads every job personally, from the first walkthrough to the final inspection.</p>
+        <p>If the plan changes mid-job, the change and the new price go in writing before the work starts. No surprise bill.</p>
+      </div>
+    </section>
+
+    <section class="block how">
+      <h2>How it works</h2>
+      <ol>{steps.map((s, i) => <li><b>{i + 1}</b><h3>{s.t}</h3><p>{s.d}</p></li>)}</ol>
+      <a class="again" href="#start">Start my free consultation</a>
+    </section>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .hero{background:linear-gradient(rgba(15,42,63,.82),rgba(15,42,63,.92)),var(--bg) center/cover;padding:28px 16px 36px;display:grid;justify-items:center;gap:20px}
+  .intro{text-align:center;color:#fff;max-width:720px}
+  h1{color:#fff;font-size:clamp(29px,6.4vw,48px)}
+  h1 em{font-style:normal;color:#ffb65c;display:block}
+  .intro p{margin-top:10px;opacity:.9}
+  .card{width:100%;max-width:560px;background:#fff;border-radius:16px;padding:22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.3);scroll-margin-top:12px}
+  @media (min-width:600px){.card{padding:30px}}
+  .trust{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;color:#fff;font-weight:600;font-size:14px}
+  .block{max-width:1140px;margin:0 auto;padding:52px 16px;text-align:center}
+  .block h2{font-size:clamp(26px,5vw,36px)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
+  @media (min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+  .grid img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+  .owner{display:grid;gap:24px;align-items:center}
+  .owner img{width:100%;max-width:320px;height:auto;margin:0 auto;border-radius:14px}
+  .owner p{margin-top:14px;color:var(--muted)}
+  @media (min-width:760px){.owner{grid-template-columns:320px 1fr;gap:48px;text-align:left;max-width:900px}}
+  .how ol{list-style:none;display:grid;gap:14px;margin-top:26px;text-align:left}
+  @media (min-width:760px){.how ol{grid-template-columns:repeat(4,1fr)}}
+  .how li{border:1px solid var(--line);border-radius:12px;padding:20px}
+  .how b{font-family:var(--head);font-size:28px;color:var(--amber-dark)}
+  .how h3{font-size:17px}
+  .how li p{color:var(--muted);font-size:14.5px;margin-top:6px}
+  .again{display:inline-block;margin-top:30px;padding:16px 28px;border-radius:10px;background:var(--amber);color:var(--navy);font-weight:700;text-decoration:none}
+</style>

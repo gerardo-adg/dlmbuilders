@@ -1,0 +1,29 @@
+---
+// A2P opt-in page: the GHL chat widget lives here (and only here).
+import Legal from '../layouts/Legal.astro';
+import { site } from '../site.config';
+const tel = site.phone.replace(/[^\d+]/g, '');
+---
+<Legal
+  title="Text DLM Builders"
+  subtitle="Quick questions, consultations, and scheduling by text"
+  description={`Text ${site.businessName} about your remodeling project. ${site.serviceArea}.`}
+  showUpdated={false}
+  chat
+>
+  {site.chatWidgetId
+    ? <p>Have a question about a remodel, ADU or home addition? Tap the chat bubble in the bottom corner of this page, enter your name and phone number, and a member of our team will text you back.</p>
+    : <p>Online text messaging is not available yet. Please call or email us.</p>}
+
+  <div class="callout">
+    <strong>{site.businessName}</strong><br />
+    {site.address}<br />
+    Phone: <a href={`tel:${tel}`}>{site.phone}</a><br />
+    Email: <a href={`mailto:${site.email}`}>{site.email}</a><br />
+    {site.license}
+  </div>
+
+  {site.chatWidgetId && <p>Text messaging is optional. Consent is not a condition of purchase. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out or HELP for help. See our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms &amp; Conditions</a>.</p>}
+
+  <p>Prefer to talk? Call us at <a href={`tel:${tel}`}>{site.phone}</a>.</p>
+</Legal>

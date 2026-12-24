@@ -1,0 +1,27 @@
+---
+import { site, tel } from '../site.config';
+---
+<footer class="foot">
+  <p class="biz">
+    <span>{site.businessName}</span>
+    <span>{site.address}</span>
+    <span><a href={tel}>{site.phone}</a></span>
+    <span><a href={`mailto:${site.email}`}>{site.email}</a></span>
+    <span>{site.license}</span>
+  </p>
+  <nav class="links" aria-label="Footer">
+    <a href="/">Home</a>
+    {site.chatWidgetId && <a href="/text-us">Text Us</a>}
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms &amp; Conditions</a>
+  </nav>
+  <p class="copy">© {new Date().getFullYear()} {site.businessName}</p>
+</footer>
+<style>
+  .foot{background:var(--navy);color:rgba(255,255,255,.7);text-align:center;font-size:13px;padding:30px 16px calc(30px + env(safe-area-inset-bottom));display:grid;gap:12px}
+  .biz{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0}
+  .biz span{padding:0 10px}
+  .links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px}
+  a{color:#fff}
+  .copy{color:rgba(255,255,255,.55);font-size:12px}
+</style>
