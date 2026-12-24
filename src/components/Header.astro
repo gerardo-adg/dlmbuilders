@@ -5,11 +5,11 @@ interface Props { onDark?: boolean }
 const { onDark = false } = Astro.props;
 ---
 <header class:list={['top', { 'on-dark': onDark }]}>
-  <a href="/" aria-label={`${site.businessName} home`}><img src={logo.src} alt={site.businessName} width="109" height="88" /></a>
+  <a href="/" aria-label={`${site.businessName} home`}><img src={logo.src} alt={site.businessName} width="92" height="74" /></a>
 </header>
 <style>
   .top{display:flex;justify-content:center;padding:16px 16px 0}
-  img{height:88px;width:auto}
+  img{height:74px;width:auto}
   .on-dark{padding:0}
   .on-dark img{filter:brightness(0) invert(1)} /* white logo on the dark hero */
 </style>
