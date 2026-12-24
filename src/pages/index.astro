@@ -77,6 +77,16 @@ const steps = [
   .card{width:100%;max-width:560px;background:#fff;border-radius:16px;padding:22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.3);scroll-margin-top:12px}
   @media (min-width:600px){.card{padding:30px}}
   .trust{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;color:#fff;font-weight:600;font-size:14px}
+  /* Desktop: logo centered on top, words on the left, quiz on the right */
+  @media (min-width:960px){
+    .hero{grid-template-columns:minmax(0,520px) minmax(0,520px);grid-template-areas:"logo logo" "intro card" "trust card";grid-template-rows:auto 1fr 1fr;justify-content:center;column-gap:clamp(32px,5vw,64px);padding-inline:32px;padding-bottom:56px}
+    .hero :global(.top){grid-area:logo}
+    .intro{grid-area:intro;align-self:end;text-align:left}
+    h1{font-size:clamp(46px,4.4vw,60px)}
+    .intro p{font-size:18px}
+    .card{grid-area:card}
+    .trust{grid-area:trust;align-self:start;justify-self:start;display:grid;gap:10px;font-size:16px}
+  }
   .block{max-width:1140px;margin:0 auto;padding:52px 16px;text-align:center}
   .block h2{font-size:clamp(26px,5vw,36px)}
   .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
